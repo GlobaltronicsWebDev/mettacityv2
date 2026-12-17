@@ -1,5 +1,5 @@
 ﻿<template>
-  <div class="min-h-screen bg-white font-sans text-slate-900 antialiased">
+c  <div class="min-h-screen bg-white font-sans text-slate-900 antialiased">
     <TicketsHeader
       :home-url="homeUrl"
       :ticketing-url="ticketingUrl"
