@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -10,16 +10,13 @@
 
   <!-- Font Awesome -->
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet" />
 
   <!-- Custom CSS -->
   <link rel="stylesheet" href="{{ asset('cssfolder/preloader.css') }}">
   <link rel="stylesheet" href="{{ asset('cssfolder/iiiticketing.css?v=' . time()) }}">
+  <link rel="stylesheet" href="{{ asset('cssfolder/navbar.css') }}">
   <link rel="stylesheet" href="{{ asset('cssfolder/footer.css') }}">
 
-  @vite(['resources/js/tickets.js'])
 </head>
 
 <body>
@@ -35,16 +32,50 @@
         </div>
     </div>
     
-<div
-  id="tickets-app"
-  data-tiers='@json(($tiers ?? collect())->values())'
-  data-storage-base="{{ asset('storage') }}/"
-  data-buy-url="https://premier.ticketworld.com.ph/shows/show.aspx?sh=METTACIT26"
-  data-visit-url="{{ route('visit') }}"
-  data-home-url="{{ route('home') }}"
-  data-ticketing-url="{{ route('ticketing') }}"
-  data-contact-url="#"
-></div>
+@include('navbar')
+
+<!-- ================= STICKY GRID IMAGE ================= -->
+<div class="sticky-grid">
+  <img src="{{ asset('./assets/III_TICKETING/TITLE_BG.png') }}" alt="Grid background" class="ticket-bg">
+  <div class="grid-title fade-down">
+    <img src="{{ asset('./assets/III_TICKETING/TITLE_TITLE1.png') }}" alt="The Mettacity Zones" class="title-bg">
+  </div>
+</div>
+
+<!-- ================= PAGE CONTENT ================= -->
+<main class="page-content">
+  <div class="container py-5">
+
+    <!-- OPTIONAL TITLE -->
+    <h1 class="mb-4 text-center"></h1>
+    <p class="text-center mb-5"></p>
+
+    <!-- IMAGE GRID -->
+    <div class="row g-4 justify-content-center">
+
+      @if(isset($tiers) && $tiers->count() > 0)
+        @foreach($tiers as $tier)
+          <div class="col-6 col-md-4">
+            @if($tier->url)
+              <a href="{{ $tier->url }}" target="_blank" class="tier-link">
+                <img src="{{ asset('storage/' . $tier->image) }}" class="img-fluid grid-img" alt="{{ $tier->name }}">
+              </a>
+            @else
+              <img src="{{ asset('storage/' . $tier->image) }}" class="img-fluid grid-img" alt="{{ $tier->name }}">
+            @endif
+          </div>
+        @endforeach
+      @else
+        <!-- No tiers uploaded yet -->
+        <div class="col-12 text-center py-5">
+          <p class="text-muted">No ticket tiers available at the moment.</p>
+        </div>
+      @endif
+
+    </div>
+
+  </div>
+</main>
 
     <!-- CENTER BUTTON -->
  
