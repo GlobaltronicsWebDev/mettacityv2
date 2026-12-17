@@ -2,27 +2,38 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class SuperAdminSeeder extends Seeder
 {
     public function run(): void
     {
-        // Create Super Admin
+        $email = env('SUPER_ADMIN_EMAIL', 'superadmin@mettacity.com');
+        $password = env('SUPER_ADMIN_PASSWORD');
+
+        if (!$password) {
+            if (app()->environment('local', 'testing')) {
+                $password = Str::random(24);
+                $this->command?->warn("SUPER_ADMIN_PASSWORD not set. Generated local password: {$password}");
+            } else {
+                $this->command?->warn('SUPER_ADMIN_PASSWORD not set. Skipping SuperAdminSeeder.');
+                return;
+            }
+        }
+
         User::updateOrCreate(
-            ['email' => 'superadmin@mettacity.com'],
+            ['email' => $email],
             [
-                'name' => 'Super Admin',
-                'password' => Hash::make('Globaltronics@2026!'),
+                'name' => env('SUPER_ADMIN_NAME', 'Super Admin'),
+                'password' => Hash::make($password),
                 'is_admin' => true,
                 'is_super_admin' => true,
             ]
         );
 
-        echo "Super Admin user created!\n";
-        echo "Email: superadmin@mettacity.com\n";
-        echo "Password: Globaltronics@2026!\n";
+        $this->command?->info("Super admin account seeded for {$email}.");
     }
 }

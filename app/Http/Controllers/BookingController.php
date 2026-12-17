@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
 {
@@ -17,47 +18,46 @@ class BookingController extends Controller
                 'visit_date' => 'required|date|after:today',
             ]);
 
-            // Set default values for optional fields
-            $validated['email'] = null;
-            $validated['number_of_guests'] = 1;
-            $validated['message'] = null;
+            $booking = Booking::create([
+                'name' => $validated['name'],
+                'phone' => $validated['phone'],
+                'visit_date' => $validated['visit_date'],
+                'email' => null,
+                'number_of_guests' => 1,
+                'message' => null,
+            ]);
 
-            $booking = Booking::create($validated);
-
-            // Send SMS notification
             $this->sendSMS($booking);
 
             return redirect()->route('visit')->with('success', 'Your booking has been submitted! You will receive a confirmation SMS shortly.');
-        } catch (\Exception $e) {
-            \Log::error('Booking error: ' . $e->getMessage());
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            \Log::error('Booking error', ['message' => $e->getMessage()]);
             return redirect()->back()->withErrors(['error' => 'There was an error processing your booking. Please try again.'])->withInput();
         }
     }
 
-    private function sendSMS($booking)
+    private function sendSMS(Booking $booking): void
     {
-        // Using Semaphore SMS API (Philippine SMS provider)
-        // You can replace this with your preferred SMS provider
-        
-        $apiKey = env('SEMAPHORE_API_KEY', ''); // Add your API key in .env
-        
-        if (empty($apiKey)) {
-            // Skip SMS if no API key configured
+        $apiKey = (string) config('services.semaphore.key', '');
+        $senderName = (string) config('services.semaphore.sender_name', 'METTACITY');
+
+        if ($apiKey === '') {
             return;
         }
 
         $message = "Hello {$booking->name}! Your booking at Mettacity for {$booking->visit_date->format('M d, Y')} has been received. We'll confirm your reservation soon. Thank you!";
 
         try {
-            Http::post('https://api.semaphore.co/api/v4/messages', [
+            Http::timeout(10)->asForm()->post('https://api.semaphore.co/api/v4/messages', [
                 'apikey' => $apiKey,
                 'number' => $booking->phone,
                 'message' => $message,
-                'sendername' => 'METTACITY'
-            ]);
-        } catch (\Exception $e) {
-            // Log error but don't fail the booking
-            \Log::error('SMS sending failed: ' . $e->getMessage());
+                'sendername' => $senderName,
+            ])->throw();
+        } catch (\Throwable $e) {
+            \Log::error('SMS sending failed', ['message' => $e->getMessage(), 'booking_id' => $booking->id]);
         }
     }
 }

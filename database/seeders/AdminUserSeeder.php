@@ -2,25 +2,38 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
+        $email = env('ADMIN_EMAIL', 'admin@mettacity.com');
+        $password = env('ADMIN_PASSWORD');
+
+        if (!$password) {
+            if (app()->environment('local', 'testing')) {
+                $password = Str::random(24);
+                $this->command?->warn("ADMIN_PASSWORD not set. Generated local password: {$password}");
+            } else {
+                $this->command?->warn('ADMIN_PASSWORD not set. Skipping AdminUserSeeder.');
+                return;
+            }
+        }
+
         User::updateOrCreate(
-            ['email' => 'admin@mettacity.com'],
+            ['email' => $email],
             [
-                'name' => 'Admin',
-                'password' => Hash::make('Globaltronics@2026!'),
+                'name' => env('ADMIN_NAME', 'Admin'),
+                'password' => Hash::make($password),
                 'is_admin' => true,
+                'is_super_admin' => false,
             ]
         );
 
-        echo "Admin user created!\n";
-        echo "Email: admin@mettacity.com\n";
-        echo "Password: Globaltronics@2026!\n";
+        $this->command?->info("Admin account seeded for {$email}.");
     }
 }

@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class UserController extends Controller
 {
@@ -38,20 +39,20 @@ class UserController extends Controller
             abort(403, 'Unauthorized action.');
         }
         
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
             'is_admin' => 'boolean',
             'is_super_admin' => 'boolean',
         ]);
 
         User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'is_admin' => $request->has('is_admin'),
-            'is_super_admin' => $request->has('is_super_admin'),
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'is_admin' => $request->boolean('is_admin'),
+            'is_super_admin' => $request->boolean('is_super_admin'),
         ]);
 
         return redirect()->route('admin.users.index')->with('success', 'User created successfully!');
@@ -74,23 +75,32 @@ class UserController extends Controller
             abort(403, 'Unauthorized action.');
         }
         
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => ['required', 'email', Rule::unique('users')->ignore($user->id)],
-            'password' => 'nullable|string|min:8|confirmed',
+            'password' => ['nullable', 'string', 'confirmed', Password::defaults()],
             'is_admin' => 'boolean',
             'is_super_admin' => 'boolean',
         ]);
 
+        $isAdmin = $request->boolean('is_admin');
+        $isSuperAdmin = $request->boolean('is_super_admin');
+
+        // Prevent accidental lockout of the currently logged-in super admin.
+        if ($user->id === auth()->id()) {
+            $isAdmin = true;
+            $isSuperAdmin = true;
+        }
+
         $data = [
-            'name' => $request->name,
-            'email' => $request->email,
-            'is_admin' => $request->has('is_admin'),
-            'is_super_admin' => $request->has('is_super_admin'),
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'is_admin' => $isAdmin,
+            'is_super_admin' => $isSuperAdmin,
         ];
 
-        if ($request->filled('password')) {
-            $data['password'] = Hash::make($request->password);
+        if (!empty($validated['password'])) {
+            $data['password'] = Hash::make($validated['password']);
         }
 
         $user->update($data);

@@ -3,35 +3,38 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
 {
-    public function edit()
+    public function edit(Request $request)
     {
         return view('admin.profile.edit', [
-            'user' => Auth::user()
+            'user' => $request->user()
         ]);
     }
 
     public function update(Request $request)
     {
-        $user = Auth::user();
+        /** @var User $user */
+        $user = $request->user();
 
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
+            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
             'profile_picture' => 'nullable|image|max:2048',
-            'current_password' => 'nullable|required_with:new_password',
-            'new_password' => 'nullable|min:8|confirmed',
+            'current_password' => 'nullable|required_with:new_password|current_password',
+            'new_password' => ['nullable', 'string', 'confirmed', Password::defaults()],
         ]);
 
         // Update basic info
-        $user->name = $request->name;
-        $user->email = $request->email;
+        $user->name = $validated['name'];
+        $user->email = $validated['email'];
 
         // Handle profile picture upload
         if ($request->hasFile('profile_picture')) {
@@ -44,12 +47,8 @@ class ProfileController extends Controller
         }
 
         // Handle password change
-        if ($request->filled('current_password')) {
-            if (!Hash::check($request->current_password, $user->password)) {
-                return back()->withErrors(['current_password' => 'Current password is incorrect']);
-            }
-            
-            $user->password = Hash::make($request->new_password);
+        if (!empty($validated['new_password'])) {
+            $user->password = Hash::make($validated['new_password']);
         }
 
         $user->save();
@@ -57,9 +56,10 @@ class ProfileController extends Controller
         return redirect()->route('admin.profile.edit')->with('success', 'Profile updated successfully!');
     }
 
-    public function removeProfilePicture()
+    public function removeProfilePicture(Request $request)
     {
-        $user = Auth::user();
+        /** @var User $user */
+        $user = $request->user();
         
         if ($user->profile_picture) {
             Storage::disk('public')->delete($user->profile_picture);

@@ -3,3 +3,14 @@
     RewriteRule ^$ public/ [L]
     RewriteRule ((?!public/).+) public/$1 [L]
 </IfModule>
+
+# Block sensitive maintenance/deployment scripts if they are accidentally deployed.
+<FilesMatch "^(deploy|manual-deploy|fix-storage-link|fix_popup_video_table|export_news)\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

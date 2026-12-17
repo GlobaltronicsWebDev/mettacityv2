@@ -183,9 +183,18 @@
                                  aria-labelledby="heading{{ $accordion->id }}" 
                                  data-bs-parent="#newsAccordion">
                                 <div class="accordion-body">
-                                    @if($accordion->embed_code)
+                                    @if($accordion->embed_url)
                                         <div class="video-container">
-                                            {!! $accordion->embed_code !!}
+                                            <iframe
+                                                src="{{ $accordion->embed_url }}"
+                                                width="100%"
+                                                height="400"
+                                                style="border:0; overflow:hidden;"
+                                                loading="lazy"
+                                                referrerpolicy="strict-origin-when-cross-origin"
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                allowfullscreen>
+                                            </iframe>
                                         </div>
                                         <p class="mt-3">{{ $accordion->description }}</p>
                                     @else

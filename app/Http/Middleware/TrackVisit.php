@@ -34,13 +34,12 @@ class TrackVisit
         try {
             Visit::create([
                 'ip_address' => $request->ip(),
-                'user_agent' => $userAgent,
-                'page' => $request->path(),
+                'user_agent' => substr((string) $userAgent, 0, 512),
+                'page' => '/' . ltrim($request->path(), '/'),
                 'visited_at' => now(),
             ]);
-        } catch (\Exception $e) {
-            // Silently fail if database permissions don't allow tracking
-            // This prevents the entire site from breaking
+        } catch (\Throwable $e) {
+            \Log::warning('Visit tracking failed', ['message' => $e->getMessage()]);
         }
 
         return $next($request);

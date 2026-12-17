@@ -15,27 +15,30 @@ class RestrictAdminIP
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Get allowed IPs from environment variable or config
-        $allowedIPs = config('admin.allowed_ips', []);
-        
-        // Get the user's REAL IP address (not spoofable)
-        $userIP = $request->server('REMOTE_ADDR'); // Use REMOTE_ADDR instead of ip()
-        
-        // If no IPs are configured, allow all (for development)
+        $allowedIPs = array_values(array_filter((array) config('admin.allowed_ips', [])));
+        $userIP = (string) $request->ip();
+
+        // Fail closed in production when no allowlist is configured.
         if (empty($allowedIPs)) {
+            if (app()->isProduction()) {
+                \Log::warning('Admin access blocked: ADMIN_ALLOWED_IPS is not configured.', [
+                    'ip' => $userIP,
+                    'url' => $request->fullUrl(),
+                ]);
+                abort(403, 'Admin access is not configured.');
+            }
+
             return $next($request);
         }
-        
-        // Check if user's IP is in the allowed list
-        if (!in_array($userIP, $allowedIPs)) {
+
+        if (!in_array($userIP, $allowedIPs, true)) {
             \Log::warning('Unauthorized admin access attempt', [
                 'ip' => $userIP,
-                'forwarded_for' => $request->header('X-Forwarded-For'),
                 'url' => $request->fullUrl(),
             ]);
             abort(403, 'Access denied. Your IP address is not authorized to access the admin panel.');
         }
-        
+
         return $next($request);
     }
 }
