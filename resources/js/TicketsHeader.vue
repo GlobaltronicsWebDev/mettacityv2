@@ -21,7 +21,7 @@
             v-for="item in navItems"
             :key="item.label"
             :href="item.href"
-            @click.prevent="go(item.href, item.label)"
+            @click="handleNavClick(item, $event)"
             :aria-current="activeNav === item.label ? 'page' : undefined"
             :class="[
               'relative whitespace-nowrap border-b-[1.5px] pb-[3px] text-[13.5px] font-semibold transition-colors',
@@ -128,7 +128,7 @@
           v-for="item in navItems"
           :key="item.label"
           :href="item.href"
-          @click.prevent="go(item.href, item.label)"
+          @click="handleNavClick(item, $event)"
           :class="[
             'rounded-lg px-3 py-2 text-[13.5px] font-semibold',
             activeNav === item.label ? 'bg-slate-50 text-slate-900 underline underline-offset-4' : 'text-slate-700 hover:bg-slate-50',
@@ -191,6 +191,20 @@ export default {
     },
   },
   methods: {
+    handleNavClick(item, event) {
+      if (item.label === 'Book Tickets') {
+        event?.preventDefault?.();
+        this.selectTicketMenu('Passes & Packages');
+        return;
+      }
+
+      this.go(item.href, item.label);
+    },
+    selectTicketMenu(label) {
+      this.activeNav = label;
+      this.mobileOpen = false;
+      window.dispatchEvent(new CustomEvent('tickets:select-menu', { detail: { label } }));
+    },
     go(href, label) {
       this.activeNav = label;
       this.mobileOpen = false;

@@ -110,6 +110,20 @@ export default {
       selectedIndex: 0,
     };
   },
+  mounted() {
+    this._onTicketsMenuSelect = (event) => {
+      const label = event?.detail?.label;
+      if (!label) return;
+      const index = this.menuItems.findIndex((item) => item.label.toLowerCase() === String(label).toLowerCase());
+      if (index >= 0) this.selectedIndex = index;
+    };
+    window.addEventListener('tickets:select-menu', this._onTicketsMenuSelect);
+  },
+  beforeUnmount() {
+    if (this._onTicketsMenuSelect) {
+      window.removeEventListener('tickets:select-menu', this._onTicketsMenuSelect);
+    }
+  },
   computed: {
     normalizedTiers() {
       const base = String(this.storageBase || '/storage/').replace(/\/$/, '');
