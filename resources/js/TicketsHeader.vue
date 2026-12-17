@@ -191,19 +191,10 @@ export default {
     },
   },
   methods: {
-    handleNavClick(item, event) {
-      if (item.label === 'Book Tickets') {
-        event?.preventDefault?.();
-        this.selectTicketMenu('Passes & Packages');
-        return;
-      }
-
-      this.go(item.href, item.label);
-    },
-    selectTicketMenu(label) {
-      this.activeNav = label;
+    handleNavClick(item) {
+      this.activeNav = item.label;
       this.mobileOpen = false;
-      window.dispatchEvent(new CustomEvent('tickets:select-menu', { detail: { label } }));
+      // Allow normal browser navigation via href.
     },
     go(href, label) {
       this.activeNav = label;
