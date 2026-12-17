@@ -48,15 +48,15 @@
           <ul class="header-nav">
 
             <li>
-              <a class="nav-link" href="{{ route('home') }}">Home</a>
+              <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>
             </li>
 
             <li>
-              <a class="nav-link" href="{{ route('aboutus') }}">About Us</a>
+              <a class="nav-link {{ request()->routeIs('aboutus') ? 'active' : '' }}" href="{{ route('aboutus') }}">About Us</a>
             </li>
 
             <li>
-              <a class="nav-link active" href="{{ route('ticketing') }}">Tickets</a>
+              <a class="nav-link {{ request()->routeIs('ticketing') ? 'active' : '' }}" href="{{ route('ticketing') }}">Tickets</a>
             </li>
 
             <li>

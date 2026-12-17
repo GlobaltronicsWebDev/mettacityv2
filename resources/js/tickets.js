@@ -18,5 +18,8 @@ if (mountEl) {
     storageBase: mountEl.dataset.storageBase || '/storage/',
     buyUrl: mountEl.dataset.buyUrl || 'https://premier.ticketworld.com.ph/shows/show.aspx?sh=METTACIT26',
     visitUrl: mountEl.dataset.visitUrl || '/plan-your-visit',
+    homeUrl: mountEl.dataset.homeUrl || '/',
+    ticketingUrl: mountEl.dataset.ticketingUrl || '/ticketing',
+    contactUrl: mountEl.dataset.contactUrl || '#',
   }).mount(mountEl);
 }

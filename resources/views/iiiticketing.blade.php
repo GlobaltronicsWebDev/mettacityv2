@@ -10,11 +10,13 @@
 
   <!-- Font Awesome -->
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet" />
 
   <!-- Custom CSS -->
   <link rel="stylesheet" href="{{ asset('cssfolder/preloader.css') }}">
   <link rel="stylesheet" href="{{ asset('cssfolder/iiiticketing.css?v=' . time()) }}">
-  <link rel="stylesheet" href="{{ asset('cssfolder/navbar.css') }}">
   <link rel="stylesheet" href="{{ asset('cssfolder/footer.css') }}">
 
   @vite(['resources/js/tickets.js'])
@@ -33,28 +35,16 @@
         </div>
     </div>
     
-@include('navbar')
-
-<!-- ================= STICKY GRID IMAGE ================= -->
-<div class="sticky-grid">
-  <img src="{{ asset('./assets/III_TICKETING/TITLE_BG.png') }}" alt="Grid background" class="ticket-bg">
-  <div class="grid-title fade-down">
-    <img src="{{ asset('./assets/III_TICKETING/TITLE_TITLE1.png') }}" alt="The Mettacity Zones" class="title-bg">
-  </div>
-</div>
-
-<!-- ================= PAGE CONTENT ================= -->
-<main class="page-content">
-  <div class="container py-5">
-    <div
-      id="tickets-app"
-      data-tiers='@json(($tiers ?? collect())->values())'
-      data-storage-base="{{ asset('storage') }}/"
-      data-buy-url="https://premier.ticketworld.com.ph/shows/show.aspx?sh=METTACIT26"
-      data-visit-url="{{ route('visit') }}"
-    ></div>
-  </div>
-</main>
+<div
+  id="tickets-app"
+  data-tiers='@json(($tiers ?? collect())->values())'
+  data-storage-base="{{ asset('storage') }}/"
+  data-buy-url="https://premier.ticketworld.com.ph/shows/show.aspx?sh=METTACIT26"
+  data-visit-url="{{ route('visit') }}"
+  data-home-url="{{ route('home') }}"
+  data-ticketing-url="{{ route('ticketing') }}"
+  data-contact-url="#"
+></div>
 
     <!-- CENTER BUTTON -->
  
