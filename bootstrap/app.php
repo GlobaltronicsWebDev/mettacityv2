@@ -20,6 +20,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // Log all exceptions with full details
         $exceptions->report(function (Throwable $e) {
+            $userId = null;
+
+            try {
+                $userId = auth()->id();
+            } catch (\Throwable) {
+                // Avoid secondary failures while reporting the original exception.
+            }
+
             \Log::error('Exception occurred', [
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
@@ -28,7 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 'url' => request()->fullUrl(),
                 'method' => request()->method(),
                 'ip' => request()->ip(),
-                'user_id' => auth()->id(),
+                'user_id' => $userId,
             ]);
         });
 
