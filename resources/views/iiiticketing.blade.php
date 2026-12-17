@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="{{ asset('cssfolder/navbar.css') }}">
   <link rel="stylesheet" href="{{ asset('cssfolder/footer.css') }}">
 
+  @vite(['resources/js/tickets.js'])
 </head>
 
 <body>
@@ -45,35 +46,13 @@
 <!-- ================= PAGE CONTENT ================= -->
 <main class="page-content">
   <div class="container py-5">
-
-    <!-- OPTIONAL TITLE -->
-    <h1 class="mb-4 text-center"></h1>
-    <p class="text-center mb-5"></p>
-
-    <!-- IMAGE GRID -->
-    <div class="row g-4 justify-content-center">
-
-      @if(isset($tiers) && $tiers->count() > 0)
-        @foreach($tiers as $tier)
-          <div class="col-6 col-md-4">
-            @if($tier->url)
-              <a href="{{ $tier->url }}" target="_blank" class="tier-link">
-                <img src="{{ asset('storage/' . $tier->image) }}" class="img-fluid grid-img" alt="{{ $tier->name }}">
-              </a>
-            @else
-              <img src="{{ asset('storage/' . $tier->image) }}" class="img-fluid grid-img" alt="{{ $tier->name }}">
-            @endif
-          </div>
-        @endforeach
-      @else
-        <!-- No tiers uploaded yet -->
-        <div class="col-12 text-center py-5">
-          <p class="text-muted">No ticket tiers available at the moment.</p>
-        </div>
-      @endif
-
-    </div>
-
+    <div
+      id="tickets-app"
+      data-tiers='@json(($tiers ?? collect())->values())'
+      data-storage-base="{{ asset('storage') }}/"
+      data-buy-url="https://premier.ticketworld.com.ph/shows/show.aspx?sh=METTACIT26"
+      data-visit-url="{{ route('visit') }}"
+    ></div>
   </div>
 </main>
 

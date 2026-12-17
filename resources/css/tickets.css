@@ -1,0 +1,5 @@
+﻿@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css";
+
+@source "../js/**/*.{js,vue}";
+@source "../views/iiiticketing.blade.php";
